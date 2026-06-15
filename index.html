@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scoutline - Fatih vs Oğuz</title>
+  <style>
+    :root {
+      --bg: #f4f1e9;
+      --paper: #fffdf8;
+      --ink: #172019;
+      --muted: #687067;
+      --line: rgba(23, 32, 25, .14);
+      --green: #145c38;
+      --lime: #d8ef72;
+      --red: #b33838;
+      --shadow: 0 24px 70px rgba(23, 32, 25, .11);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(216, 239, 114, .42), transparent 26%),
+        linear-gradient(180deg, #faf7ef 0%, var(--bg) 100%);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      display: grid;
+      grid-template-columns: 252px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      padding: 26px 20px;
+      border-right: 1px solid var(--line);
+      background: rgba(255, 253, 248, .72);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .ball {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background:
+        linear-gradient(90deg, transparent 47%, rgba(255, 255, 255, .72) 48% 52%, transparent 53%),
+        radial-gradient(circle, transparent 45%, rgba(255, 255, 255, .74) 46% 49%, transparent 50%),
+        var(--green);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.55), 0 14px 34px rgba(20,92,56,.22);
+      flex: 0 0 auto;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    .brand h1 { margin: 0; font-size: 22px; }
+    .brand small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    nav {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 24px;
+    }
+
+    .nav {
+      border: 0;
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      text-align: left;
+      background: transparent;
+      color: var(--muted);
+      transition: .16s ease;
+    }
+
+    .nav.active, .nav:hover {
+      background: rgba(20, 92, 56, .09);
+      color: var(--ink);
+    }
+
+    .side-note {
+      border-top: 1px solid var(--line);
+      padding-top: 20px;
+      color: var(--muted);
+      line-height: 1.48;
+      font-size: 13px;
+    }
+
+    .side-note strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    main {
+      min-width: 0;
+      padding: 30px clamp(16px, 4vw, 50px);
+    }
+
+    .top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .title h2 {
+      font-size: clamp(34px, 5vw, 56px);
+      line-height: .94;
+      letter-spacing: 0;
+      margin-bottom: 12px;
+    }
+
+    .title p {
+      color: var(--muted);
+      max-width: 760px;
+      line-height: 1.45;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .primary, .dark, .ghost, .danger {
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      padding: 11px 14px;
+      white-space: nowrap;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+
+    .primary {
+      background: var(--green);
+      color: white;
+      box-shadow: 0 15px 38px rgba(20,92,56,.23);
+    }
+
+    .dark { background: var(--ink); color: white; }
+    .ghost { background: rgba(255,253,248,.7); color: var(--ink); border-color: var(--line); }
+    .danger { background: rgba(179,56,56,.08); color: var(--red); border-color: rgba(179,56,56,.2); }
+    .primary:hover, .dark:hover, .ghost:hover, .danger:hover { transform: translateY(-1px); }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .score {
+      background: rgba(255,253,248,.86);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .score.winner:after {
+      content: "Önde";
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: var(--lime);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 9px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .score h3 { margin-bottom: 8px; font-size: 20px; }
+    .score .big { font-size: 42px; font-weight: 850; line-height: 1; }
+    .score p { color: var(--muted); margin: 8px 0 0; }
+
+    .meter {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(23,32,25,.1);
+      overflow: hidden;
+      margin-top: 16px;
+    }
+
+    .meter i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--green);
+      transition: width .3s ease;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      background: rgba(255,253,248,.78);
+      border-radius: var(--radius);
+      padding: 15px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+
+    .metric strong { font-size: 25px; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) 160px 170px;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: rgba(255,253,248,.92);
+      border-radius: var(--radius);
+      padding: 12px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    textarea { min-height: 86px; resize: vertical; }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(20,92,56,.46);
+      box-shadow: 0 0 0 4px rgba(20,92,56,.08);
+    }
+
+    .workspace {
+      background: rgba(255,253,248,.9);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .table-wrap { overflow: auto; max-height: 58vh; }
+    table { width: 100%; min-width: 1060px; border-collapse: collapse; }
+
+    th, td {
+      padding: 15px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: rgba(244,241,233,.92);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .player {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 210px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), #0e3325);
+      color: var(--lime);
+      display: grid;
+      place-items: center;
+      font-weight: 850;
+      flex: 0 0 auto;
+    }
+
+    .player b { display: block; }
+    .player small, td small { color: var(--muted); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 9px;
+      background: rgba(20,92,56,.09);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .gain { font-weight: 850; color: var(--green); }
+    .loss { font-weight: 850; color: var(--red); }
+    .row-actions { display: flex; gap: 8px; }
+    .empty { padding: 34px; color: var(--muted); text-align: center; }
+
+    .modal-backdrop, .login {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: rgba(23,32,25,.43);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .login { background: transparent; }
+
+    .modal, .login-box {
+      width: min(760px, calc(100vw - 24px));
+      max-height: calc(100vh - 32px);
+      overflow: auto;
+      border-radius: var(--radius);
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 34px 92px rgba(23,32,25,.27);
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .login-box { width: min(420px, 100%); }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-head h3 { margin: 0; font-size: 22px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--ink);
+      color: white;
+      padding: 13px 15px;
+      border-radius: var(--radius);
+      box-shadow: 0 18px 50px rgba(23,32,25,.26);
+      z-index: 20;
+      display: none;
+    }
+
+    .toast.show { display: block; }
+    .hidden { display: none; }
+
+    @media (max-width: 1000px) {
+      .app { grid-template-columns: 1fr; }
+      aside {
+        position: relative;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 18px;
+      }
+      nav { grid-template-columns: repeat(3, 1fr); }
+      .side-note { display: none; }
+      .top { flex-direction: column; }
+      .actions { justify-content: flex-start; }
+      .scoreboard { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .toolbar { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 620px) {
+      main { padding: 20px 14px; }
+      nav { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .title h2 { font-size: 36px; }
+      .score .big { font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="ball" aria-hidden="true"></div>
+        <div>
+          <h1>Scoutline</h1>
+          <small>Fatih vs Oğuz scout ligi</small>
+        </div>
+      </div>
+
+      <nav>
+        <button class="nav active" data-tab="compare">Karşılaştırma</button>
+        <button class="nav" data-tab="Fatih">Fatih defteri</button>
+        <button class="nav" data-tab="Oguz">Oğuz defteri</button>
+      </nav>
+
+      <div class="side-note">
+        <strong>Ortak veri</strong>
+        Kayıtlar Supabase veritabanında tutulur. Başka tarayıcıda açınca aynı oyuncuları görürsünüz.
+      </div>
+    </aside>
+
+    <main>
+      <section class="top">
+        <div class="title">
+          <h2 id="pageTitle">Scout kapışması</h2>
+          <p>Keşif anındaki değer ve güncel değer ayrı saklanır. Oyuncu yükseldikçe onu erken bulan scout daha fazla puan alır.</p>
+        </div>
+        <div class="actions">
+          <button class="ghost" id="refreshBtn">Yenile</button>
+          <button class="dark" id="simulateBtn">Haftalık simülasyon</button>
+          <button class="primary" id="addBtn">Oyuncu ekle</button>
+        </div>
+      </section>
+
+      <section class="scoreboard" id="scoreboard"></section>
+
+      <section class="metrics">
+        <div class="metric"><span>Toplam oyuncu</span><strong id="metricTotal">0</strong></div>
+        <div class="metric"><span>Toplam değer artışı</span><strong id="metricGain">€0M</strong></div>
+        <div class="metric"><span>En iyi keşif</span><strong id="metricBest">-</strong></div>
+        <div class="metric"><span>Lider</span><strong id="metricLeader">-</strong></div>
+      </section>
+
+      <section class="toolbar">
+        <input id="search" placeholder="Oyuncu, takım, ülke veya scout ara..." />
+        <select id="positionFilter">
+          <option value="">Tüm pozisyonlar</option>
+          <option>Kaleci</option>
+          <option>Stoper</option>
+          <option>Bek</option>
+          <option>Orta saha</option>
+          <option>Kanat</option>
+          <option>Forvet</option>
+        </select>
+        <select id="sortBy">
+          <option value="score">Scout skoruna göre</option>
+          <option value="gain">Değer artışına göre</option>
+          <option value="currentValue">Güncel değere göre</option>
+          <option value="age">Yaşa göre</option>
+        </select>
+      </section>
+
+      <section class="workspace">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Oyuncu</th>
+                <th>Scout</th>
+                <th>Yaş</th>
+                <th>Pozisyon</th>
+                <th>Takım</th>
+                <th>Keşif değeri</th>
+                <th>Güncel değer</th>
+                <th>Artış</th>
+                <th>Gol/Asist</th>
+                <th>Skor</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="empty">Oyuncular yükleniyor...</div>
+      </section>
+    </main>
+  </div>
+
+  <div class="login hidden" id="login">
+    <form class="login-box" id="loginForm">
+      <div class="ball" aria-hidden="true"></div>
+      <h1>Scoutline</h1>
+      <p>Fatih ve Oğuz scout defterine girmek için site şifresini yaz.</p>
+      <input id="password" type="password" placeholder="Site şifresi" autocomplete="current-password" />
+      <button class="primary">Giriş yap</button>
+    </form>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <form class="modal" id="playerForm">
+      <div class="modal-head">
+        <h3 id="modalTitle">Oyuncu ekle</h3>
+        <button class="ghost" type="button" id="closeModal">Kapat</button>
+      </div>
+
+      <div class="form-grid">
+        <label>Scout sahibi
+          <select name="scout" required>
+            <option value="Fatih">Fatih</option>
+            <option value="Oguz">Oğuz</option>
+          </select>
+        </label>
+        <label>Keşif tarihi
+          <input name="discoveredAt" type="date" required />
+        </label>
+        <label>Ad soyad
+          <input name="name" required />
+        </label>
+        <label>Yaş
+          <input name="age" type="number" min="15" max="45" required />
+        </label>
+        <label>Pozisyon
+          <select name="position" required>
+            <option>Kaleci</option>
+            <option>Stoper</option>
+            <option>Bek</option>
+            <option>Orta saha</option>
+            <option>Kanat</option>
+            <option>Forvet</option>
+          </select>
+        </label>
+        <label>Ülke
+          <input name="country" required />
+        </label>
+        <label>Takım
+          <input name="team" required />
+        </label>
+        <label>Keşif değeri (€M)
+          <input name="initialValue" type="number" min="0" step="0.1" required />
+        </label>
+        <label>Güncel değer (€M)
+          <input name="currentValue" type="number" min="0" step="0.1" required />
+        </label>
+        <label>Keşif gol
+          <input name="initialGoals" type="number" min="0" value="0" />
+        </label>
+        <label>Güncel gol
+          <input name="currentGoals" type="number" min="0" value="0" />
+        </label>
+        <label>Keşif asist
+          <input name="initialAssists" type="number" min="0" value="0" />
+        </label>
+        <label>Güncel asist
+          <input name="currentAssists" type="number" min="0" value="0" />
+        </label>
+        <label>Transfermarkt URL
+          <input name="transfermarktUrl" placeholder="İleride otomatik senkron için" />
+        </label>
+      </div>
+
+      <label>Scout notu
+        <textarea name="note" placeholder="Neden keşfettin, hangi yönü iyi, neyi takip edeceksiniz?"></textarea>
+      </label>
+
+      <div class="modal-actions">
+        <button class="ghost" type="button" id="resetForm">Temizle</button>
+        <button class="primary">Kaydet</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      players: [],
+      activeTab: "compare",
+      editingId: null,
+      password: sessionStorage.getItem("scoutline-password") || ""
+    };
+
+    const rows = document.getElementById("rows");
+    const empty = document.getElementById("empty");
+    const login = document.getElementById("login");
+    const loginForm = document.getElementById("loginForm");
+    const passwordInput = document.getElementById("password");
+    const modal = document.getElementById("modalBackdrop");
+    const form = document.getElementById("playerForm");
+    const toast = document.getElementById("toast");
+    const search = document.getElementById("search");
+    const positionFilter = document.getElementById("positionFilter");
+    const sortBy = document.getElementById("sortBy");
+
+    function scoutLabel(scout) {
+      return scout === "Oguz" ? "Oğuz" : "Fatih";
+    }
+
+    function money(value) {
+      return "€" + Number(value).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + "M";
+    }
+
+    function initials(name) {
+      return name.split(" ").map(part => part[0]).slice(0, 2).join("").toLocaleUpperCase("tr-TR");
+    }
+
+    function valueGain(player) {
+      return Number(player.currentValue) - Number(player.initialValue);
+    }
+
+    function goalGain(player) {
+      return Math.max(0, Number(player.currentGoals) - Number(player.initialGoals));
+    }
+
+    function assistGain(player) {
+      return Math.max(0, Number(player.currentAssists) - Number(player.initialAssists));
+    }
+
+    function scoutScore(player) {
+      const valuePoints = Math.max(0, valueGain(player)) * 5;
+      const goalPoints = goalGain(player) * 2.5;
+      const assistPoints = assistGain(player) * 1.8;
+      const earlyBonus = Math.max(0, 25 - Number(player.initialValue)) * 0.4;
+      return Math.round(valuePoints + goalPoints + assistPoints + earlyBonus);
+    }
+
+    function authHeaders() {
+      return {
+        "content-type": "application/json",
+        "x-scoutline-password": state.password
+      };
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, {
+        ...options,
+        headers: {
+          ...authHeaders(),
+          ...(options.headers || {})
+        }
+      });
+
+      if (response.status === 401) {
+        login.classList.remove("hidden");
+        throw new Error("Şifre gerekli.");
+      }
+
+      const body = await response.json();
+
+      if (!response.ok) {
+        throw new Error(body.message || "İşlem yapılamadı.");
+      }
+
+      return body;
+    }
+
+    async function loadPlayers() {
+      empty.textContent = "Oyuncular yükleniyor...";
+      empty.style.display = "block";
+
+      try {
+        const body = await api("/api/players");
+        state.players = body.data;
+        login.classList.add("hidden");
+        render();
+      } catch (error) {
+        if (error.message !== "Şifre gerekli.") {
+          empty.textContent = error.message;
+          showToast(error.message);
+        }
+      }
+    }
+
+    function filteredPlayers() {
+      const query = search.value.trim().toLocaleLowerCase("tr-TR");
+      const position = positionFilter.value;
+
+      return [...state.players]
+        .filter(player => state.activeTab === "compare" || player.scout === state.activeTab)
+        .filter(player => !position || player.position === position)
+        .filter(player => {
+          const haystack = [player.name, scoutLabel(player.scout), player.country, player.team, player.position]
+            .join(" ")
+            .toLocaleLowerCase("tr-TR");
+          return haystack.includes(query);
+        })
+        .sort((a, b) => {
+          if (sortBy.value === "gain") return valueGain(b) - valueGain(a);
+          if (sortBy.value === "currentValue") return b.currentValue - a.currentValue;
+          if (sortBy.value === "age") return a.age - b.age;
+          return scoutScore(b) - scoutScore(a);
+        });
+    }
+
+    function renderScoreboard() {
+      const score = scout => state.players.filter(player => player.scout === scout).reduce((sum, player) => sum + scoutScore(player), 0);
+      const gain = scout => state.players.filter(player => player.scout === scout).reduce((sum, player) => sum + valueGain(player), 0);
+      const fatih = score("Fatih");
+      const oguz = score("Oguz");
+      const max = Math.max(fatih, oguz, 1);
+      const best = [...state.players].sort((a, b) => scoutScore(b) - scoutScore(a))[0];
+
+      document.getElementById("scoreboard").innerHTML = ["Fatih", "Oguz"].map(scout => {
+        const itemScore = score(scout);
+        const count = state.players.filter(player => player.scout === scout).length;
+        const winner = itemScore === Math.max(fatih, oguz) && fatih !== oguz ? "winner" : "";
+
+        return `
+          <article class="score ${winner}">
+            <h3>${scoutLabel(scout)}</h3>
+            <div class="big">${itemScore}</div>
+            <p>${count} oyuncu · toplam değer artışı ${money(gain(scout))}</p>
+            <div class="meter"><i style="width:${(itemScore / max) * 100}%"></i></div>
+          </article>
+        `;
+      }).join("");
+
+      document.getElementById("metricTotal").textContent = state.players.length;
+      document.getElementById("metricGain").textContent = money(state.players.reduce((sum, player) => sum + valueGain(player), 0));
+      document.getElementById("metricBest").textContent = best ? best.name : "-";
+      document.getElementById("metricLeader").textContent = fatih === oguz ? "Berabere" : fatih > oguz ? "Fatih" : "Oğuz";
+    }
+
+    function render() {
+      const list = filteredPlayers();
+
+      document.getElementById("pageTitle").textContent =
+        state.activeTab === "compare" ? "Scout kapışması" : `${scoutLabel(state.activeTab)} defteri`;
+
+      rows.innerHTML = list.map(player => {
+        const gain = valueGain(player);
+        const percent = player.initialValue > 0 ? (gain / player.initialValue) * 100 : 0;
+
+        return `
+          <tr>
+            <td>
+              <div class="player">
+                <div class="avatar">${initials(player.name)}</div>
+                <div>
+                  <b>${player.name}</b>
+                  <small>${player.country} · ${player.discoveredAt}</small>
+                </div>
+              </div>
+            </td>
+            <td>${scoutLabel(player.scout)}</td>
+            <td>${player.age}</td>
+            <td><span class="pill">${player.position}</span></td>
+            <td>${player.team}</td>
+            <td>${money(player.initialValue)}</td>
+            <td><b>${money(player.currentValue)}</b></td>
+            <td>
+              <span class="${gain >= 0 ? "gain" : "loss"}">${gain >= 0 ? "+" : ""}${money(gain).replace("€-", "-€")}</span>
+              <br><small>${gain >= 0 ? "+" : ""}${percent.toFixed(0)}%</small>
+            </td>
+            <td>+${goalGain(player)} / +${assistGain(player)}</td>
+            <td><b>${scoutScore(player)}</b></td>
+            <td class="row-actions">
+              <button class="ghost" onclick="openEdit('${player.id}')">Güncelle</button>
+              <button class="danger" onclick="deletePlayer('${player.id}')">Sil</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      empty.style.display = list.length ? "none" : "block";
+      empty.textContent = "Bu alanda henüz oyuncu yok.";
+      renderScoreboard();
+    }
+
+    function fillForm(player) {
+      form.scout.value = player.scout;
+      form.discoveredAt.value = player.discoveredAt;
+      form.name.value = player.name;
+      form.age.value = player.age;
+      form.position.value = player.position;
+      form.country.value = player.country;
+      form.team.value = player.team;
+      form.initialValue.value = player.initialValue;
+      form.currentValue.value = player.currentValue;
+      form.initialGoals.value = player.initialGoals;
+      form.currentGoals.value = player.currentGoals;
+      form.initialAssists.value = player.initialAssists;
+      form.currentAssists.value = player.currentAssists;
+      form.transfermarktUrl.value = player.transfermarktUrl || "";
+      form.note.value = player.note || "";
+    }
+
+    function openCreate() {
+      state.editingId = null;
+      form.reset();
+      form.scout.value = state.activeTab === "Oguz" ? "Oguz" : "Fatih";
+      form.discoveredAt.value = new Date().toISOString().slice(0, 10);
+      form.age.value = 18;
+      form.initialValue.value = 0;
+      form.currentValue.value = 0;
+      form.initialGoals.value = 0;
+      form.currentGoals.value = 0;
+      form.initialAssists.value = 0;
+      form.currentAssists.value = 0;
+      document.getElementById("modalTitle").textContent = `${scoutLabel(form.scout.value)} defterine oyuncu ekle`;
+      modal.classList.remove("hidden");
+    }
+
+    window.openEdit = function(id) {
+      const player = state.players.find(item => item.id === id);
+      if (!player) return;
+
+      state.editingId = id;
+      fillForm(player);
+      document.getElementById("modalTitle").textContent = "Oyuncu güncelle";
+      modal.classList.remove("hidden");
+    };
+
+    window.deletePlayer = async function(id) {
+      try {
+        await api(`/api/player?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+        await loadPlayers();
+        showToast("Oyuncu silindi.");
+      } catch (error) {
+        showToast(error.message);
+      }
+    };
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const payload = {
+        scout: form.scout.value,
+        discoveredAt: form.discoveredAt.value,
+        name: form.name.value,
+        age: Number(form.age.value),
+        position: form.position.value,
+        country: form.country.value,
+        team: form.team.value,
+        initialValue: Number(form.initialValue.value),
+        currentValue: Number(form.currentValue.value),
+        initialGoals: Number(form.initialGoals.value),
+        currentGoals: Number(form.currentGoals.value),
+        initialAssists: Number(form.initialAssists.value),
+        currentAssists: Number(form.currentAssists.value),
+        transfermarktUrl: form.transfermarktUrl.value,
+        note: form.note.value
+      };
+
+      try {
+        const isEdit = Boolean(state.editingId);
+        await api(isEdit ? `/api/player?id=${encodeURIComponent(state.editingId)}` : "/api/players", {
+          method: isEdit ? "PATCH" : "POST",
+          body: JSON.stringify(payload)
+        });
+        modal.classList.add("hidden");
+        await loadPlayers();
+        showToast(isEdit ? "Oyuncu güncellendi." : "Oyuncu deftere eklendi.");
+      } catch (error) {
+        showToast(error.message);
+      }
+    });
+
+    loginForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      state.password = passwordInput.value;
+      sessionStorage.setItem("scoutline-password", state.password);
+      await loadPlayers();
+    });
+
+    document.getElementById("addBtn").addEventListener("click", openCreate);
+    document.getElementById("closeModal").addEventListener("click", () => modal.classList.add("hidden"));
+    document.getElementById("resetForm").addEventListener("click", () => form.reset());
+    document.getElementById("refreshBtn").addEventListener("click", loadPlayers);
+    document.getElementById("simulateBtn").addEventListener("click", async () => {
+      try {
+        const body = await api("/api/simulate", { method: "POST" });
+        state.players = body.data;
+        render();
+        showToast("Haftalık yükseliş simüle edildi.");
+      } catch (error) {
+        showToast(error.message);
+      }
+    });
+
+    document.querySelectorAll(".nav").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".nav").forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        state.activeTab = button.dataset.tab;
+        render();
+      });
+    });
+
+    [search, positionFilter, sortBy].forEach(element => element.addEventListener("input", render));
+
+    loadPlayers();
+  </script>
+</body>
+</html>
